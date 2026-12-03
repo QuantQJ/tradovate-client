@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Explain occupied-account and cancel-scope demo refusals without exposing broker response bodies.
+
 ## 0.2.1 — 2026-12-02
 
 - First PyPI release with free-project onboarding, offline examples and versioned documentation.
