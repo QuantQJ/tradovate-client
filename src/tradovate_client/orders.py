@@ -49,6 +49,20 @@ def _check(order_type, price, stop_price, strict) -> None:
         raise ConfigError('a Market order carries no price; drop price=/stop_price=')
 
 
+def _contract_quantity(qty) -> int:
+    """Validate without floating-point rounding or fractional truncation."""
+    try:
+        value = int(qty)
+        # Preserve integer strings accepted by earlier versions, but compare
+        # numeric values in their original precision (including Decimal).
+        equal = str(value) == qty.strip() if isinstance(qty, str) else value == qty
+        if isinstance(qty, bool) or value <= 0 or not equal:
+            raise ValueError
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ConfigError('qty must be a positive whole number of contracts') from exc
+    return value
+
+
 def build_order(
     *,
     account_id,
@@ -78,8 +92,7 @@ def build_order(
     """
     action = Action(action)
     order_type = OrderType(order_type)
-    if int(qty) <= 0:
-        raise ConfigError('qty must be a positive whole number of contracts')
+    qty = _contract_quantity(qty)
     _check(order_type, price, stop_price, strict)
     return {
         'accountId': int(account_id),
@@ -87,7 +100,7 @@ def build_order(
         'clOrdId': client_order_id,
         'action': action.value,
         'symbol': symbol,
-        'orderQty': int(qty),
+        'orderQty': qty,
         'orderType': order_type.value,
         'price': price,
         'stopPrice': stop_price,
@@ -179,7 +192,7 @@ def build_modify(
     return {
         'orderId': int(order_id),
         'clOrdId': client_order_id,
-        'orderQty': int(qty) if qty is not None else None,
+        'orderQty': _contract_quantity(qty) if qty is not None else None,
         'orderType': OrderType(order_type).value if order_type else None,
         'price': price,
         'stopPrice': stop_price,
@@ -235,18 +248,19 @@ def build_bracket_params(
     library has not named can still be sent.
     """
     order_type = OrderType(order_type)
-    if int(qty) <= 0:
-        raise ConfigError('qty must be a positive whole number of contracts')
+    qty = _contract_quantity(qty)
     if not brackets:
         raise ConfigError('give at least one bracket')
     legs = []
     for bracket in brackets:
         if not isinstance(bracket, dict) or bracket.get('qty') is None:
             raise ConfigError('each bracket is a mapping with qty=')
-        legs.append({_BRACKET_KEYS.get(k, k): v for k, v in bracket.items()})
+        leg = {_BRACKET_KEYS.get(k, k): v for k, v in bracket.items()}
+        leg['qty'] = _contract_quantity(bracket['qty'])
+        legs.append(leg)
     entry = {
         'orderId': 0,
-        'orderQty': int(qty),
+        'orderQty': qty,
         'orderType': order_type.value,
         'price': price,
         'stopPrice': stop_price,

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.1 — 2026-12-02
+
+- First PyPI release with free-project onboarding, offline examples and versioned documentation.
+- Includes reviewed uncertain-write handling and whole-contract validation.
+
+## Unreleased — execution correctness and public onboarding
+
+- Preserve ambiguous write outcomes for server errors, malformed/empty responses and interrupted response reads; never blindly retry these writes.
+- Reject fractional, nonpositive, nonfinite and boolean futures contract quantities in order, modify and bracket builders.
+- Attribute the maintainer's reported live/paper usage separately from automated and release-specific verification.
+- Add offline order previews and a synthetic strategy with next-sample assumed fills.
+- Add explicit Tradovate demo-account read, submit and cancel commands; no live switch.
+- Filter working orders by the selected account in the new examples.
+- Reorganize the README around a first run and retain advanced material in docs/api-reference.md.
+- Document validation limits, troubleshooting, tradeoffs and developer-preview announcement drafts.
+
+
 ## 0.2.0
 
 Market data, sockets that stay up, and penalties handled everywhere.

@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install mypy
+      - run: pip install "mypy>=1.8,<1.19"
       - run: mypy src --ignore-missing-imports
 
   lint:

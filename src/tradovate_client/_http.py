@@ -18,12 +18,13 @@ retried when it is safe to resend:
 
 When a write fails ambiguously the caller gets a ``TransportError`` with
 ``ambiguous=True``, meaning: the order state is unknown, go and look before
-you send anything else. Passing ``client_order_id=`` on an order is the way
-to make a deliberate resend safe.
+you send anything else. A ``client_order_id`` helps reconcile the intent; it
+is not a guarantee that the broker will deduplicate a resend.
 """
 
 from __future__ import annotations
 
+import http.client
 import json
 import socket
 import time
@@ -36,7 +37,7 @@ from .errors import ThrottledError, TransportError, raise_for_status
 
 DEFAULT_TIMEOUT = 20.0
 DEFAULT_RETRIES = 2
-USER_AGENT = 'tradovate-client/0.2.0 (+https://github.com/QuantQJ/tradovate-client)'
+USER_AGENT = 'tradovate-client/0.2.1 (+https://github.com/QuantQJ/tradovate-client)'
 
 #: Methods with no side effect, safe to repeat.
 IDEMPOTENT_METHODS = frozenset({'GET', 'HEAD'})
@@ -120,11 +121,12 @@ class Transport:
                 )
                 with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                     raw = resp.read()
-                    raise_for_status(resp.status, path, None, dict(resp.headers))
-                    return self._decode(raw, path)
+                    self._check_status(
+                        method, resp.status, path, None, dict(resp.headers)
+                    )
+                    return self._decode(raw, path, method=method)
             except urllib.error.HTTPError as exc:
-                # The server answered, so nothing is ambiguous: a 429 was
-                # declined rather than processed and may be sent again.
+                # A 429 is a refusal; a 5xx does not prove a write was rejected.
                 raw = b''
                 try:
                     raw = exc.read()
@@ -132,18 +134,32 @@ class Transport:
                     pass
                 parsed = self._safe_json(raw)
                 try:
-                    raise_for_status(exc.code, path, parsed, dict(exc.headers or {}))
+                    self._check_status(
+                        method, exc.code, path, parsed, dict(exc.headers or {})
+                    )
                 except ThrottledError as throttled:
                     if attempt <= self.retries:
                         self._sleep(throttled.retry_after or 2.0 * attempt)
                         continue
                     raise
                 raise
-            except (urllib.error.URLError, TimeoutError, socket.timeout) as exc:
+            except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:
                 if attempt <= self.retries and may_resend(method, exc):
                     self._sleep(0.5 * attempt)
                     continue
                 raise self._transport_error(method, path, exc) from exc
+
+    @staticmethod
+    def _check_status(method, status, path, body, headers) -> None:
+        if status >= 500 and method.upper() not in IDEMPOTENT_METHODS:
+            raise TransportError(
+                'server error after a write: outcome unknown; reconcile before resending',
+                ambiguous=True,
+                endpoint=path,
+                status=status,
+                body=body,
+            )
+        raise_for_status(status, path, body, headers)
 
     @staticmethod
     def _transport_error(method, path, exc) -> TransportError:
@@ -166,8 +182,15 @@ class Transport:
             return raw.decode('utf-8', 'replace')[:500] or None
 
     @staticmethod
-    def _decode(raw, path) -> Any:
+    def _decode(raw, path, *, method='GET') -> Any:
+        ambiguous = method.upper() not in IDEMPOTENT_METHODS
         if not raw:
+            if ambiguous:
+                raise TransportError(
+                    'empty response after a write: outcome unknown',
+                    endpoint=path,
+                    ambiguous=True,
+                )
             return None
         try:
             return json.loads(raw.decode('utf-8'))
@@ -175,5 +198,6 @@ class Transport:
             raise TransportError(
                 'response was not JSON: %s' % exc,
                 endpoint=path,
+                ambiguous=ambiguous,
                 body=raw.decode('utf-8', 'replace')[:200],
             ) from exc

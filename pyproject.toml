@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tradovate-client"
-version = "0.2.0"
+version = "0.2.1"
 description = "A Tradovate API client for Python: REST, the user socket and market data, with token renewal and reconnection."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -25,11 +25,13 @@ dependencies = []
 
 [project.optional-dependencies]
 socket = ["websocket-client>=1.6"]
-dev = ["pytest>=7.4", "mypy>=1.8", "ruff>=0.6"]
+dev = ["pytest>=7.4", "mypy>=1.8,<1.19", "ruff>=0.6"]
 
 [project.urls]
 Homepage = "https://github.com/QuantQJ/tradovate-client"
-Source = "https://github.com/QuantQJ/tradovate-client"
+Source = "https://github.com/QuantQJ/tradovate-client/tree/v0.2.1"
+Documentation = "https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/docs/start-here.md"
+Changelog = "https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/CHANGELOG.md"
 Issues = "https://github.com/QuantQJ/tradovate-client/issues"
 
 [tool.hatch.build.targets.wheel]
