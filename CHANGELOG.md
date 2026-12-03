@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — public onboarding
+
+- Add offline order previews and a synthetic strategy with next-sample assumed fills.
+- Add explicit Tradovate demo-account read, submit and cancel commands; no live switch.
+- Filter working orders by the selected account in the new examples.
+- Reorganize the README around a first run and retain advanced material in docs/api-reference.md.
+- Document validation limits, troubleshooting, tradeoffs and developer-preview announcement drafts.
+
+
 ## 0.2.0
 
 Market data, sockets that stay up, and penalties handled everywhere.
