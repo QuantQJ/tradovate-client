@@ -2,6 +2,16 @@
 
 Assessment date: 2026-12-02. This is a product/readiness assessment, not a return forecast.
 
+## Free community project
+
+These libraries are free to use under the MIT license. The goal is a useful,
+welcoming public project, not a paid setup service. Prioritize a successful first
+run, understandable errors, practical examples and community contributions. Broker
+API access, market data and trading charges are separate from the software.
+
+See the [comparison with alternatives](comparisons.md) for the specific reasons
+someone might choose this project—or prefer another tool.
+
 ## Recommendation
 
 Lead with **tradovate-client as an open-source developer preview**. Its user and
@@ -37,7 +47,7 @@ multiple broker adapters. Do not market either as a ready-made profitable tradin
 - An unattended bot needs strategy validation, durable state, risk limits, restart reconciliation and monitoring beyond these examples.
 - anybroker adds another mapping layer and depends on venue SDKs; every adapter expands the maintenance and validation burden.
 - anybroker's default duplicate registry is in memory. It is not a durable exactly-once execution service.
-- anybroker pins a reviewed tradovate-client revision; its adapter does not expose the standalone client's full streaming surface.
+- anybroker pins a reviewed tradovate-client release; its adapter does not expose the standalone client's full streaming surface.
 - The IBKR adapter uses ib_insync. Its upstream repository is archived, which is a maintenance risk to address before broad IBKR promotion.
 - Neither project promises a support response time.
 

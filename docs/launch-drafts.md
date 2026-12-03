@@ -7,17 +7,17 @@ no particular subreddit placement or moderator approval has been verified here.
 
 ## X: tradovate-client
 
-I built an open-source Python client for Tradovate: REST, streaming, token renewal and explicit handling of uncertain order outcomes. Try the offline examples first. Used by me in live and paper trading; release-specific validation limits documented. https://github.com/QuantQJ/tradovate-client
+I built a free, MIT-licensed Python client for Tradovate: REST, streaming, token renewal and explicit handling of uncertain order outcomes. Try the offline examples first. Used by me in live and paper trading; release-specific validation limits documented. https://github.com/QuantQJ/tradovate-client
 
 ## X: anybroker
 
-Working across brokers? anybroker gives Python apps a shared order interface for Tradovate, IBKR, Alpaca and CCXT. Offline examples included. Developer preview, with adapter and restart limits documented. https://github.com/QuantQJ/anybroker
+Free, MIT-licensed Python tools: anybroker gives Python apps a shared order interface for Tradovate, IBKR, Alpaca and CCXT. Offline examples included. Developer preview, with adapter and restart limits documented. https://github.com/QuantQJ/anybroker
 
 ## Reddit: lead with the specific problem
 
 Title: I built a Python Tradovate client and would like feedback on its demo-account workflow
 
-I'm the author of tradovate-client, an MIT-licensed Python library for Tradovate's
+I'm the author of tradovate-client, a free, MIT-licensed Python library for Tradovate's
 REST API, account stream and market data. I built it to make the integration work
 reusable: token renewal, authentication penalties, request payloads and uncertain
 order outcomes.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — 2026-12-02
+
+- First PyPI release with free-project onboarding, offline examples and versioned documentation.
+- Includes reviewed uncertain-write handling and whole-contract validation.
+
 ## Unreleased — execution correctness and public onboarding
 
 - Preserve ambiguous write outcomes for server errors, malformed/empty responses and interrupted response reads; never blindly retry these writes.
