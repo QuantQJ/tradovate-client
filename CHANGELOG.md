@@ -1,11 +1,15 @@
 # Changelog
 
+## 0.2.2 — 2026-12-02
+
+- Explain occupied-account and cancel-scope demo refusals without exposing broker response bodies.
+
 ## 0.2.1 — 2026-12-02
 
 - First PyPI release with free-project onboarding, offline examples and versioned documentation.
 - Includes reviewed uncertain-write handling and whole-contract validation.
 
-## Unreleased — execution correctness and public onboarding
+### Execution correctness and public onboarding included in 0.2.1
 
 - Preserve ambiguous write outcomes for server errors, malformed/empty responses and interrupted response reads; never blindly retry these writes.
 - Reject fractional, nonpositive, nonfinite and boolean futures contract quantities in order, modify and bracket builders.

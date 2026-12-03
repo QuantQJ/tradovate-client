@@ -20,6 +20,10 @@ from tradovate_client import (
 from tradovate_client.orders import build_order
 
 
+class DemoRefusal(ConfigError):
+    """A safe, locally authored onboarding refusal."""
+
+
 def positive_price(value):
     price = float(value)
     if not math.isfinite(price) or price <= 0:
@@ -88,7 +92,7 @@ def run(args):
         }
     if args.command == 'cancel':
         if args.order_id not in {order.id for order in orders}:
-            raise ConfigError('order is not working in the selected account')
+            raise DemoRefusal('order is not working in the selected account')
         client.cancel(args.order_id)
         return {
             'cancel_requested': args.order_id,
@@ -96,7 +100,7 @@ def run(args):
             'next_step': 'inspect broker orders and positions; a cancel may race a fill',
         }
     if any(not p.is_flat for p in positions) or orders:
-        raise ConfigError('use an empty demo account for this example')
+        raise DemoRefusal('use an empty demo account for this example')
     contract = client.find_contract(args.symbol)
     reply = client.limit(
         args.side,
@@ -126,6 +130,9 @@ def main(argv=None):
     print('Exit does not cancel orders or close positions.', file=sys.stderr)
     try:
         result = run(args)
+    except DemoRefusal as exc:
+        print('Operation refused: ' + str(exc), file=sys.stderr)
+        return 1
     except TradovateError as exc:
         # Broker error bodies can contain account information. Do not dump them.
         print('Operation failed: ' + type(exc).__name__, file=sys.stderr)

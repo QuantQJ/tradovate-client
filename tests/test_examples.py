@@ -298,3 +298,21 @@ def test_demo_operation_lifecycle(
         assert json.loads(capsys.readouterr().out)['confirmed_cancelled'] is False
     else:
         assert writes == []
+
+
+@pytest.mark.parametrize(
+    'reason',
+    [
+        'use an empty demo account for this example',
+        'order is not working in the selected account',
+    ],
+)
+def test_local_refusal_reason_is_visible(reason, monkeypatch, capsys):
+    demo = load_example()
+
+    def refuse(args):
+        raise demo.DemoRefusal(reason)
+
+    monkeypatch.setattr(demo, 'run', refuse)
+    assert demo.main(['account', '--account', 'DEMO']) == 1
+    assert reason in capsys.readouterr().err

@@ -64,3 +64,10 @@ Use statuses **PASS**, **FAIL**, or **NOT RUN** for each, with a short redacted
 observation. Keep this section pending until those observations exist.
 
 Type-check tooling is constrained to `mypy>=1.8,<1.19` so the declared Python 3.9 target remains supported. Local verification uses mypy 1.18.2.
+
+## Next-version demo-message verification
+
+414 tests passed locally on Python 3.12 after adding specific local refusal messages.
+Ruff lint/format, mypy, wheel/source builds and strict Twine checks passed. Offline
+examples ran from fresh installed wheels. Broker response bodies remain omitted.
+This example change is included in release 0.2.2.
