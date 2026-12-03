@@ -10,7 +10,7 @@ production-readiness certification, or performance advantage is established here
 There is no library subscription or paid setup requirement. Your broker may charge
 for API access, market data and trading.
 
-New to the project? [Start here](https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/docs/start-here.md) explains which library to choose,
+New to the project? [Start here](https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/docs/start-here.md) explains which library to choose,
 what to run first and what each example actually does.
 
 ## Who this helps
@@ -29,9 +29,9 @@ Choose [anybroker](https://github.com/QuantQJ/anybroker) when you need a shared 
 ## Install the library
 
 ```sh
-python -m pip install tradovate-client==0.2.1
+python -m pip install tradovate-client==0.2.2
 # Optional streaming support:
-python -m pip install "tradovate-client[socket]==0.2.1"
+python -m pip install "tradovate-client[socket]==0.2.2"
 ```
 
 The package installs the library. To run the repository examples, follow the clone
@@ -43,7 +43,7 @@ Requires Git and Python 3.9+. Python 3.12 is the documented walkthrough environm
 Run these commands from a terminal:
 
 ```sh
-git clone --branch v0.2.1 https://github.com/QuantQJ/tradovate-client.git
+git clone --branch v0.2.2 https://github.com/QuantQJ/tradovate-client.git
 cd tradovate-client
 python3 -m venv .venv
 source .venv/bin/activate
@@ -63,7 +63,7 @@ shows signal → order → assumed fill → position transitions, without a retu
 
 ## Next: read a demo account, then try one demo order
 
-Follow the [step-by-step guide](https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/docs/getting-started.md) for credentials, required
+Follow the [step-by-step guide](https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/docs/getting-started.md) for credentials, required
 API access, expected output, account selection, an explicit one-contract demo limit
 order, cancellation, and troubleshooting. All supplied broker commands are fixed to
 Tradovate demo/paper. They have no live switch.
@@ -77,19 +77,19 @@ The automated suite uses simulated broker responses. New examples cover offline
 operation, invalid inputs, explicit submission confirmation, account filtering and
 synthetic strategy transitions. **The maintainer reports live and paper trading with the brokers and crypto
 exchanges used in these projects. These automated checks do not independently
-verify that history or every adapter/order type.** See [validation status](https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/docs/validation.md)
+verify that history or every adapter/order type.** See [validation status](https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/docs/validation.md)
 for the exact evidence and the remaining broker-demo procedure.
 
 Synchronous/threaded client; no async client or market replay. Applications must implement strategy rules, position/risk limits, persistence and operational monitoring.
 
 ## Guides and reference
 
-- [Getting started and troubleshooting](https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/docs/getting-started.md)
-- [Comparison with alternatives](https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/docs/comparisons.md)
-- [Detailed API reference](https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/docs/api-reference.md)
-- [Evidence and broker-demo validation](https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/docs/validation.md)
-- [Who should use this, tradeoffs and alternatives](https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/docs/positioning.md)
-- [Contributing](https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/CONTRIBUTING.md) · [Changelog](https://github.com/QuantQJ/tradovate-client/blob/v0.2.1/CHANGELOG.md)
+- [Getting started and troubleshooting](https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/docs/getting-started.md)
+- [Comparison with alternatives](https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/docs/comparisons.md)
+- [Detailed API reference](https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/docs/api-reference.md)
+- [Evidence and broker-demo validation](https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/docs/validation.md)
+- [Who should use this, tradeoffs and alternatives](https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/docs/positioning.md)
+- [Contributing](https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/CONTRIBUTING.md) · [Changelog](https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/CHANGELOG.md)
 
 ## Development
 

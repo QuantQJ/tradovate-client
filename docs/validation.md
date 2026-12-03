@@ -70,4 +70,4 @@ Type-check tooling is constrained to `mypy>=1.8,<1.19` so the declared Python 3.
 414 tests passed locally on Python 3.12 after adding specific local refusal messages.
 Ruff lint/format, mypy, wheel/source builds and strict Twine checks passed. Offline
 examples ran from fresh installed wheels. Broker response bodies remain omitted.
-This example change is not included in the published 0.2.1 release tag.
+This example change is included in release 0.2.2.
