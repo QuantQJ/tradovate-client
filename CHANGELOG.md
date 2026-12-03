@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased — public onboarding
+## Unreleased — execution correctness and public onboarding
 
+- Preserve ambiguous write outcomes for server errors, malformed/empty responses and interrupted response reads; never blindly retry these writes.
+- Reject fractional, nonpositive, nonfinite and boolean futures contract quantities in order, modify and bracket builders.
+- Attribute the maintainer's reported live/paper usage separately from automated and release-specific verification.
 - Add offline order previews and a synthetic strategy with next-sample assumed fills.
 - Add explicit Tradovate demo-account read, submit and cancel commands; no live switch.
 - Filter working orders by the selected account in the new examples.

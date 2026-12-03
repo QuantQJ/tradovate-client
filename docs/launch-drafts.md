@@ -7,7 +7,7 @@ no particular subreddit placement or moderator approval has been verified here.
 
 ## X: tradovate-client
 
-I built an open-source Python client for Tradovate: REST, streaming, token renewal and explicit handling of uncertain order outcomes. Try the offline examples first. Developer preview; broker-demo validation still needed. https://github.com/QuantQJ/tradovate-client
+I built an open-source Python client for Tradovate: REST, streaming, token renewal and explicit handling of uncertain order outcomes. Try the offline examples first. Used by me in live and paper trading; release-specific validation limits documented. https://github.com/QuantQJ/tradovate-client
 
 ## X: anybroker
 
@@ -26,6 +26,10 @@ The repo now has an offline first run and a small synthetic strategy example, so
 you can inspect it without credentials. There is also a step-by-step demo-account
 workflow for reading an account, explicitly submitting one limit order, and
 requesting cancellation. Those example commands do not offer a live switch.
+
+I have used these projects in live and paper trading with brokers and crypto
+exchanges. That is my own experience, not a claim that every adapter and order
+type is verified.
 
 The limitations matter: automated tests use simulated broker responses; this release's
 broker-demo workflow still needs independent validation. The strategy example is a

@@ -37,7 +37,7 @@ multiple broker adapters. Do not market either as a ready-made profitable tradin
 - An unattended bot needs strategy validation, durable state, risk limits, restart reconciliation and monitoring beyond these examples.
 - anybroker adds another mapping layer and depends on venue SDKs; every adapter expands the maintenance and validation burden.
 - anybroker's default duplicate registry is in memory. It is not a durable exactly-once execution service.
-- anybroker pins an older tradovate-client revision; its current adapter is not equivalent to the standalone client's full streaming surface.
+- anybroker pins a reviewed tradovate-client revision; its adapter does not expose the standalone client's full streaming surface.
 - The IBKR adapter uses ib_insync. Its upstream repository is archived, which is a maintenance risk to address before broad IBKR promotion.
 - Neither project promises a support response time.
 

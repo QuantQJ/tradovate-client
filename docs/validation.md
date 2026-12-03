@@ -1,6 +1,6 @@
 # Validation status
 
-Assessment date: 2026-12-02. This document concerns the public-onboarding change;
+Assessment date: 2026-12-02. This document concerns public onboarding and execution correctness fixes;
 see the PR/commit containing this file for its exact source revision.
 
 ## Evidence boundaries
@@ -8,14 +8,15 @@ see the PR/commit containing this file for its exact source revision.
 | Layer | Status | What it establishes |
 | --- | --- | --- |
 | Existing tests | Baseline passed | Simulated protocol/adapter behavior before onboarding changes |
-| Full suite with examples | 339 tests passed locally on Python 3.12 | Existing behavior plus offline examples, invalid input, explicit confirmation, demo selection, cross-account cancellation refusal and uncertain-outcome reporting |
+| Full suite with examples | 412 tests passed locally on Python 3.12 | Existing behavior plus offline examples, invalid input, explicit confirmation, demo selection, cross-account cancellation refusal and uncertain-outcome reporting |
 | Lint and formatting | Checked with Ruff | Static style checks, not trading correctness |
 | Type checking | Checked with mypy | Existing source type checks; examples also exercised by tests |
 | Package build | Wheel and source archive checked with build/twine | Packaging metadata and artifact generation |
 | Clean-install walkthrough | Passed locally on Python 3.12 | Wheel installed into a fresh environment; preview, synthetic strategy and CLI help run with Python isolated mode outside the repository and without Tradovate environment variables |
 | Broker-demo order lifecycle | **Not performed in this onboarding work** | No claim of observed broker submission, fills or cancellation |
 | Actual-service disconnect/reconnect | **Not performed in this onboarding work** | Simulated reconnect tests are not actual-service evidence |
-| Live trading | **Not performed** | No live-readiness claim |
+| Maintainer trading experience | **Maintainer reports live and paper trading with brokers and crypto exchanges used in these projects** | Firsthand usage report; exact versions, venues, order types and dates have not been recorded here |
+| Live trading during this review | **Not performed** | No new broker executions or independent live-readiness certification |
 | Strategy profitability or comparison benchmark | **Not evaluated** | No claimed trading edge or advantage over other projects |
 
 Tests use fake transports/SDK responses rather than real account credentials. The
@@ -39,7 +40,7 @@ python examples/offline_strategy.py
 CI declares additional Python versions. A local Python 3.12 run is not a claim that
 all remote CI matrix jobs passed. Use the PR checks for that evidence.
 
-## Demo-account validation procedure — pending
+## Release-specific demo-account validation record — pending
 
 Use an account the tester owns and is allowed to automate. Do not run on live funds.
 Follow [getting started](getting-started.md), then record the following without secrets:
@@ -56,6 +57,8 @@ Follow [getting started](getting-started.md), then record the following without 
   against the broker; do not deliberately blind-resend an uncertain order.
 - Restart behavior and the default in-memory deduplication limitation are understood.
 - Another account's order cannot be cancelled by the example's selected-account command.
+
+The maintainer's previous live/paper usage is separate from this repeatable release-specific record.
 
 Use statuses **PASS**, **FAIL**, or **NOT RUN** for each, with a short redacted
 observation. Keep this section pending until those observations exist.

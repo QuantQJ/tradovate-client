@@ -57,8 +57,9 @@ order or close a position. Cancellation requests are not proof that an order did
 
 The automated suite uses simulated broker responses. New examples cover offline
 operation, invalid inputs, explicit submission confirmation, account filtering and
-synthetic strategy transitions. **Broker-demo and live execution have not been
-established by this onboarding work.** See [validation status](docs/validation.md)
+synthetic strategy transitions. **The maintainer reports live and paper trading with the brokers and crypto
+exchanges used in these projects. These automated checks do not independently
+verify that history or every adapter/order type.** See [validation status](docs/validation.md)
 for the exact evidence and the remaining broker-demo procedure.
 
 Synchronous/threaded client; no async client or market replay. Applications must implement strategy rules, position/risk limits, persistence and operational monitoring.
