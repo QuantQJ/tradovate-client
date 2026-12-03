@@ -3,12 +3,32 @@
 Assessment date: 2026-12-02. This document concerns public onboarding and execution correctness fixes;
 see the PR/commit containing this file for its exact source revision.
 
+## Release verification
+
+Release versions: **tradovate-client 0.2.2** and **anybroker 0.2.1** (December 2, 2026 CT).
+
+- Local full suites passed: **414** tradovate-client tests and **506** anybroker tests.
+- GitHub Actions passed on Python 3.9–3.13 for tradovate-client and 3.10–3.13 for anybroker.
+- Ruff lint/format, mypy, isolated wheel/source builds and strict Twine metadata checks passed.
+- Published PyPI SHA-256 hashes matched the checked local wheel and source artifacts.
+- Fresh environments installed the published packages; dependency checks and offline examples passed. The anybroker install included Tradovate and Alpaca extras, and Alpaca CLI help passed.
+- A separate AI code-review agent reviewed the anybroker patch and ran 119 targeted tests. This was not an external human audit or certification. Public patch review and checks are linked below.
+
+Scope: automated tests use simulated broker responses and real local storage. These
+release checks placed **no new paper or live trades** and do not establish live-service
+reliability, execution quality or trading results. Both packages remain developer previews.
+
+Evidence: [Tradovate main CI](https://github.com/QuantQJ/tradovate-client/actions/runs/47033334840),
+[anybroker main CI](https://github.com/QuantQJ/anybroker/actions/runs/47041788392),
+[anybroker recovery patch and checks](https://github.com/QuantQJ/anybroker/pull/3),
+and [published artifact record](release-artifacts.json).
+
 ## Evidence boundaries
 
 | Layer | Status | What it establishes |
 | --- | --- | --- |
 | Existing tests | Baseline passed | Simulated protocol/adapter behavior before onboarding changes |
-| Full suite with examples | 412 tests passed locally on Python 3.12 | Existing behavior plus offline examples, invalid input, explicit confirmation, demo selection, cross-account cancellation refusal and uncertain-outcome reporting |
+| Full suite with examples | 414 tests passed locally on Python 3.12 | Existing behavior plus offline examples, invalid input, explicit confirmation, demo selection, cross-account cancellation refusal and uncertain-outcome reporting |
 | Lint and formatting | Checked with Ruff | Static style checks, not trading correctness |
 | Type checking | Checked with mypy | Existing source type checks; examples also exercised by tests |
 | Package build | Wheel and source archive checked with build/twine | Packaging metadata and artifact generation |
@@ -65,9 +85,11 @@ observation. Keep this section pending until those observations exist.
 
 Type-check tooling is constrained to `mypy>=1.8,<1.19` so the declared Python 3.9 target remains supported. Local verification uses mypy 1.18.2.
 
-## Next-version demo-message verification
+## Version 0.2.2 demo-message verification
 
 414 tests passed locally on Python 3.12 after adding specific local refusal messages.
 Ruff lint/format, mypy, wheel/source builds and strict Twine checks passed. Offline
 examples ran from fresh installed wheels. Broker response bodies remain omitted.
 This example change is included in release 0.2.2.
+
+Use the [redacted validation worksheet](demo-validation-record.md) for the pending broker run.

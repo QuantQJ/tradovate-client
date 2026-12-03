@@ -1,5 +1,10 @@
 # tradovate-client
 
+[![PyPI](https://img.shields.io/pypi/v/tradovate-client)](https://pypi.org/project/tradovate-client/)
+[![CI](https://github.com/QuantQJ/tradovate-client/actions/workflows/ci.yml/badge.svg)](https://github.com/QuantQJ/tradovate-client/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+
 Build Python applications that read Tradovate accounts, stream market data, and submit orders.
 
 **Developer preview.** Start offline, then validate in your own broker demo account.
@@ -111,3 +116,5 @@ through [GitHub Issues](https://github.com/QuantQJ/tradovate-client/issues), inc
 Python version, environment and a redacted traceback. Never include passwords, API
 secrets, access tokens or account-identifying logs. Account access and rejected trading
 permissions need the broker's support. No support response time is promised.
+
+Current [release verification](docs/validation.md), [request-limit guidance](docs/rate-limits.md), and [first-run feedback form](https://github.com/QuantQJ/tradovate-client/issues/new?template=first-run.yml).
