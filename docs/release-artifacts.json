@@ -1,0 +1,41 @@
+{
+  "scope": "Published release artifacts; hashes compared locally during release verification.",
+  "artifacts": [
+    {
+      "package": "tradovate-client",
+      "version": "0.2.2",
+      "filename": "tradovate_client-0.2.2-py3-none-any.whl",
+      "sha256": "6a6cd9565cb4fddcca3419049b44d7d02382f49525357d623774d869743bdc0a",
+      "url": "https://files.pythonhosted.org/packages/3a/1a/c705d0d29f3946e0eff9c1f6cf5aabc5aa616497b6727904876634f04522/tradovate_client-0.2.2-py3-none-any.whl",
+      "uploaded_utc": "2026-12-03T04:11:19.468358Z",
+      "local_artifact_match": true
+    },
+    {
+      "package": "tradovate-client",
+      "version": "0.2.2",
+      "filename": "tradovate_client-0.2.2.tar.gz",
+      "sha256": "d02b81814eeeb253ec370fc2928507bb560e7906255b068a32f05a0eb9100908",
+      "url": "https://files.pythonhosted.org/packages/43/7e/53a63249b30df1ae765f10da02ba562c651f98ca6207f31ca53ab349fd47/tradovate_client-0.2.2.tar.gz",
+      "uploaded_utc": "2026-12-03T04:11:20.477049Z",
+      "local_artifact_match": true
+    },
+    {
+      "package": "anybroker",
+      "version": "0.2.1",
+      "filename": "anybroker-0.2.1-py3-none-any.whl",
+      "sha256": "172723e18e5aa8c545886fa635e5488c05ea9cbd2d68cd62de3f5422f1a667d8",
+      "url": "https://files.pythonhosted.org/packages/d2/a3/e8409c4cfe678c92f9f453a7d3e1ae27fab2c71e26bf2512713815e8bfb6/anybroker-0.2.1-py3-none-any.whl",
+      "uploaded_utc": "2026-12-03T05:20:03.349492Z",
+      "local_artifact_match": true
+    },
+    {
+      "package": "anybroker",
+      "version": "0.2.1",
+      "filename": "anybroker-0.2.1.tar.gz",
+      "sha256": "a15706bd3e89aee916bdea522b2331e52a21746365462943083b0b6d5c30be37",
+      "url": "https://files.pythonhosted.org/packages/6c/1f/795c6d2b05402c489398a37d60f66484e6e1215eeb95d66d9edfad74dfc6/anybroker-0.2.1.tar.gz",
+      "uploaded_utc": "2026-12-03T05:20:04.234031Z",
+      "local_artifact_match": true
+    }
+  ]
+}

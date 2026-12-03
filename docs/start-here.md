@@ -4,6 +4,21 @@ These are free Python libraries for people building their own trading tools.
 You can inspect, modify and share the code under the MIT license. No paid setup
 service is required. Broker API access, data and trading fees are separate.
 
+## Before you install for a connected account
+
+Offline examples need no account, API subscription or market data.
+For connected Tradovate use, its [official access page](https://tradovate.zendesk.com/hc/en-us/articles/4408927027987-How-Do-I-Get-Access-to-the-Tradovate-API)
+currently lists a live account holding more than $1,000, the CME Information License
+Agreement, an API Access add-on subscription, and API-key generation. Checked December 2,
+2026 CT; confirm the requirements and current charges with Tradovate before paying.
+The libraries are free; broker API access and market-data permissions are separate
+requirements. Confirm data entitlement for the stream you intend to use. An app login
+or demo login alone does not establish API eligibility. If you use a prop/evaluation
+account, ask the firm and broker whether that specific account permits API automation.
+Then use a demo account your key can access for the walkthrough. Alpaca has its own
+paper-account setup; the Tradovate requirements do not apply to Alpaca.
+
+
 ## Which library should I choose?
 
 | What you want | Start with |

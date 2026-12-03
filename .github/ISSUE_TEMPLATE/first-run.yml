@@ -1,0 +1,28 @@
+name: First-run feedback
+description: Tell us where the installation or walkthrough worked or became confusing.
+labels: [docs]
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Package version, Python and OS
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Which step did you reach?
+      options:
+        - Installation
+        - Offline preview
+        - Synthetic strategy
+        - Demo/paper account read
+        - Deliberate demo/paper order
+        - Recovery or restart
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What happened, and what would have helped?
+      description: State the guide and step. Redact all credentials and account identifiers.
+    validations:
+      required: true

@@ -27,7 +27,7 @@ source and behavior inspectable.
 
 ## Concrete limits behind that assessment
 
-- Both local suites passed in this review: 412 tradovate-client tests and 462 anybroker
+- Both local suites passed in this review: 414 tradovate-client tests and 506 anybroker
   tests. These use simulated broker responses; counts are not a comparative quality score.
 - The maintainer reports live and paper use. A release-specific, redacted broker
   validation record remains separate work, not something tests can substitute for.

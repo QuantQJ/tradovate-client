@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a reproducible problem without credentials or account identifiers.
+labels: [bug]
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: Package version, Python version and operating system
+      description: Include broker adapter and demo/paper/live environment, but no account IDs.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Smallest reproduction and expected result
+      description: Use placeholders for all credentials. Say whether an order may have reached the broker.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Redacted error output
+      description: Remove API keys, tokens, passwords, webhook secrets and account identifiers.
