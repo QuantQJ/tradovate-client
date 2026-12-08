@@ -109,6 +109,12 @@ mypy src --ignore-missing-imports
 For reproducibility, use a reviewed release tag or commit rather than tracking `main`
 in a deployed application. The clone walkthrough uses the versioned source and examples.
 
+## Feedback
+
+- Bug reports: please [open an issue](https://github.com/QuantQJ/tradovate-client/issues/new) with the package version, demo or live environment, and the call that failed. Do not paste API keys, tokens or account numbers.
+- Requests for endpoints or streaming features that are missing are welcome as issues.
+- Pull requests are welcome; for anything larger than a fix, open an issue first.
+
 ## License and support
 
 MIT. Not affiliated with any broker or exchange. Report reproducible software issues
