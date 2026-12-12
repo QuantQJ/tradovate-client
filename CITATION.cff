@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "tradovate-client"
+abstract: "A Tradovate API client for Python: REST, the user socket and market data, with token renewal and reconnection."
+type: software
+authors:
+  - family-names: Kerr
+    given-names: "James Campbell Ross Stuart"
+license: MIT
+repository-code: "https://github.com/QuantQJ/tradovate-client"
+url: "https://pypi.org/project/tradovate-client/"
