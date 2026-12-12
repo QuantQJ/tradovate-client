@@ -6,6 +6,7 @@ type: software
 authors:
   - family-names: Kerr
     given-names: "James Campbell Ross Stuart"
+    orcid: "https://orcid.org/0009-0004-3746-0251"
 license: MIT
 repository-code: "https://github.com/QuantQJ/tradovate-client"
 url: "https://pypi.org/project/tradovate-client/"
