@@ -457,6 +457,98 @@ def test_a_stalled_request_is_cut_off(serve, monkeypatch):
         assert raw.recv(200) == b''
 
 
+class Broker(FakeClient):
+    """Holds a position, so an exit placed before its entry finds none."""
+
+    def __init__(self):
+        super().__init__(net_pos=0)
+
+    def place(self, **kw):
+        self.net_pos += kw['qty']
+        return super().place(**kw)
+
+    def liquidate(self, contract_id):
+        self.net_pos = 0
+        return super().liquidate(contract_id)
+
+
+def entry_and_exit():
+    entry = message(id='entry', secret=SECRET)
+    leave = {'id': 'exit', 'secret': SECRET, 'action': 'close', 'symbol': 'ABCZ6'}
+    return entry, leave
+
+
+def outcomes(worker):
+    def states():
+        return {r['id']: r['state'] for r in worker.store.recent(5)}
+
+    assert until(lambda: not {'accepted', 'sending'} & set(states().values()))
+    return states()
+
+
+def test_an_exit_waits_for_an_entry_still_being_recorded(serve):
+    broker = Broker()
+    server, worker = serve(broker)
+    claim, claimed, exit_done = worker.store.claim, threading.Event(), threading.Event()
+
+    def slow_claim(alert):
+        fresh = claim(alert)
+        if alert.id == 'entry':
+            claimed.set()
+            exit_done.wait(0.3)
+        return fresh
+
+    worker.store.claim = slow_claim
+    entry, leave = entry_and_exit()
+    first = threading.Thread(target=post, args=(server, entry))
+    first.start()
+    assert claimed.wait(3)
+    assert post(server, leave)[0] == 202
+    exit_done.set()
+    first.join(3)
+    assert outcomes(worker) == {'entry': 'sent', 'exit': 'sent'}
+    assert broker.net_pos == 0
+
+
+def test_an_exit_waits_for_an_entry_still_being_received(serve):
+    broker = Broker()
+    server, worker = serve(broker)
+    entry, leave = entry_and_exit()
+    body = json.dumps(entry).encode()
+    exit_done = threading.Event()
+
+    def send_exit():
+        assert post(server, leave)[0] == 202
+        exit_done.set()
+
+    with socket.create_connection(server.server_address[:2], timeout=3) as raw:
+        head = 'POST %s HTTP/1.1\r\nContent-Length: %d\r\n\r\n'
+        raw.sendall((head % (webhook.PATH, len(body))).encode() + body[:9])
+        second = threading.Thread(target=send_exit)
+        second.start()
+        exit_done.wait(0.3)
+        raw.sendall(body[9:])
+        assert raw.recv(200).split()[1] == b'202'
+    second.join(3)
+    assert outcomes(worker) == {'entry': 'sent', 'exit': 'sent'}
+    assert broker.net_pos == 0
+
+
+def test_a_stalled_request_does_not_hold_later_alerts_for_good(serve, monkeypatch):
+    monkeypatch.setattr(webhook, 'READ_TIMEOUT', 0.2)
+    broker = Broker()
+    server, worker = serve(broker)
+    with socket.create_connection(server.server_address[:2], timeout=3) as raw:
+        raw.sendall(
+            ('POST %s HTTP/1.1\r\nContent-Length: 50\r\n\r\n{' % webhook.PATH).encode()
+        )
+        try:
+            post(server, message(secret=SECRET))
+        except (OSError, http.client.HTTPException):
+            pass  # its own time ran out too; it is recorded all the same
+        assert until(lambda: broker.placed)
+
+
 def test_health_reveals_nothing_else(serve):
     server, _ = serve()
     connection = http.client.HTTPConnection(*server.server_address[:2], timeout=3)

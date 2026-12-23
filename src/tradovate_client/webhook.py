@@ -460,12 +460,40 @@ class Worker:
         return 'sent'
 
 
+class _Line:
+    """Open connections in arrival order, each until its alert is queued.
+
+    Requests are read on separate threads, so a later alert can be ready
+    first. It waits here, or an exit could run before its entry. A connection
+    is dropped after ``READ_TIMEOUT``, which bounds the wait.
+    """
+
+    def __init__(self) -> None:
+        self._changed = threading.Condition()
+        self._open: list[socket.socket] = []
+
+    def join(self, connection) -> None:
+        with self._changed:
+            self._open.append(connection)
+
+    def wait_turn(self, connection) -> None:
+        with self._changed:
+            self._changed.wait_for(lambda: self._open[0] is connection)
+
+    def leave(self, connection) -> None:
+        with self._changed:
+            if connection in self._open:
+                self._open.remove(connection)
+                self._changed.notify_all()
+
+
 def _log(message) -> None:
     print(message, file=sys.stderr, flush=True)
 
 
 def make_server(config, worker) -> ThreadingHTTPServer:
     """The HTTP server. Put it behind HTTPS; it speaks plain HTTP."""
+    line = _Line()
 
     class Handler(BaseHTTPRequestHandler):
         # HTTP/1.0, the base class default, closes after every reply, so bytes
@@ -556,7 +584,9 @@ def make_server(config, worker) -> ThreadingHTTPServer:
                 return
             try:
                 alert = parse_alert(data)
+                line.wait_turn(self.connection)
                 fresh = worker.accept(alert)
+                line.leave(self.connection)
             except AlertError as exc:
                 _log('refused: %s' % exc)
                 self._reply(400, status='refused', detail=str(exc))
@@ -579,9 +609,13 @@ def make_server(config, worker) -> ThreadingHTTPServer:
             if not self.slots.acquire(blocking=False):
                 self.shutdown_request(request)
                 return
+            # Other senders are refused, so they never hold up an alert.
+            if client_address[0] in config.allow_ips | config.trusted_proxies:
+                line.join(request)
             try:
                 super().process_request(request, client_address)
             except BaseException:
+                line.leave(request)
                 self.slots.release()
                 raise
 
@@ -589,6 +623,7 @@ def make_server(config, worker) -> ThreadingHTTPServer:
             try:
                 super().process_request_thread(request, client_address)
             finally:
+                line.leave(request)
                 self.slots.release()
 
         def handle_error(self, request, client_address) -> None:
