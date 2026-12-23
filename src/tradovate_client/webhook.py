@@ -35,11 +35,12 @@ import threading
 import time
 from decimal import Decimal, InvalidOperation
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
+from typing import Any, NamedTuple
 
 from .client import TradovateClient
 from .enums import Action, Env, OrderType
 from .errors import ConfigError, TradovateError, raise_for_result
+from .stream import TERMINAL_STATUSES
 
 __all__ = [
     'Alert',
@@ -65,6 +66,7 @@ MIN_SECRET_LENGTH = 24
 MAX_BODY = 64 * 1024
 READ_TIMEOUT = 10.0
 MAX_IN_FLIGHT = 32
+FILL_POLL = 0.5
 
 FIELDS = frozenset({'secret', 'id', 'action', 'symbol', 'qty', 'price', 'stop_price'})
 CLOSE_WORDS = frozenset({'close', 'flatten'})
@@ -202,6 +204,7 @@ class WebhookConfig:
         credential_path=None,
         state_path=None,
         dry_run=True,
+        fill_wait=10,
         symbols=None,
         host='127.0.0.1',
         port=8080,
@@ -221,6 +224,12 @@ class WebhookConfig:
             raise ConfigError('account is required: the exact account name or id')
         if not isinstance(dry_run, bool):
             raise ConfigError('dry_run must be true or false')
+        if (
+            isinstance(fill_wait, bool)
+            or not isinstance(fill_wait, (int, float))
+            or not 0 <= fill_wait <= 60
+        ):
+            raise ConfigError('fill_wait must be a number of seconds from 0 to 60')
         if not dry_run and not state_path:
             raise ConfigError(
                 'state_path is required to send orders; it is what stops a '
@@ -239,6 +248,7 @@ class WebhookConfig:
         self.credential_path = credential_path
         self.state_path = state_path
         self.dry_run = dry_run
+        self.fill_wait = fill_wait
         self.symbols = dict(symbols or {})
         self.host = host
         self.port = int(port)
@@ -287,8 +297,8 @@ class Store:
     """Every accepted alert and its outcome, in SQLite.
 
     ``accepted`` -> ``sending`` -> ``sent``, ``failed`` or ``unknown``.
-    ``dry_run``, ``nothing_to_close`` and ``not_sent`` are also final. Use one
-    process per file.
+    ``dry_run``, ``nothing_to_close``, ``not_closed`` and ``not_sent`` are also
+    final. Use one process per file.
     """
 
     def __init__(self, path=None) -> None:
@@ -371,6 +381,14 @@ class Store:
             self._db.close()
 
 
+class _Entry(NamedTuple):
+    """An order that may not show in the position until ``until``."""
+
+    contract_id: int
+    order_id: Any
+    until: float
+
+
 class Worker:
     """Places accepted alerts one at a time, in the order they arrived."""
 
@@ -378,6 +396,7 @@ class Worker:
         self.config = config
         self.store = store
         self.client: Any = client
+        self._entries: list[_Entry] = []
         self._queue: queue.Queue = queue.Queue()
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
@@ -408,6 +427,39 @@ class Worker:
                 state = 'state file error (%s)' % type(exc).__name__
             _log('%s %s: %s' % (alert.action, alert.symbol, state))
 
+    def _entered(self, contract, order_id=None) -> None:
+        now = time.monotonic()
+        self._entries = [e for e in self._entries if e.until > now]
+        until = now + self.config.fill_wait
+        self._entries.append(_Entry(contract.id, order_id, until))
+
+    def _is_done(self, entry) -> bool:
+        if entry.order_id is None:
+            return False
+        try:
+            return self.client.order(entry.order_id).status in TERMINAL_STATUSES
+        except TradovateError:
+            return False
+
+    def _position(self, contract) -> str:
+        """``held``, ``flat``, or ``unfilled``: flat, with an entry still open.
+
+        An accepted order is not a fill. When one was sent less than
+        ``fill_wait`` ago, wait for it to show before calling the account flat.
+        """
+        now = time.monotonic()
+        entries = [
+            e for e in self._entries if e.contract_id == contract.id and e.until > now
+        ]
+        until = max((e.until for e in entries), default=now)
+        while True:
+            for position in self.client.positions():
+                if position.contract_id == contract.id and not position.is_flat:
+                    return 'held'
+            if time.monotonic() >= until:
+                return 'flat' if all(map(self._is_done, entries)) else 'unfilled'
+            time.sleep(FILL_POLL)
+
     def place(self, alert) -> str:
         """Act on one claimed alert and record the outcome."""
         if self.config.dry_run:
@@ -420,12 +472,16 @@ class Worker:
             if contract.name != name:
                 raise ConfigError('Tradovate matched a different contract')
             if alert.is_close:
-                held = [
-                    p
-                    for p in self.client.positions()
-                    if p.contract_id == contract.id and not p.is_flat
-                ]
-                if not held:
+                position = self._position(contract)
+                if position == 'unfilled':
+                    self.store.mark(
+                        alert.id,
+                        'not_closed',
+                        detail='an order sent just before has not filled; '
+                        'it may still fill, so check the account',
+                    )
+                    return 'not_closed'
+                if position == 'flat':
                     self.store.mark(alert.id, 'nothing_to_close')
                     return 'nothing_to_close'
             # Written first: a crash from here on must read as "may have gone".
@@ -445,14 +501,22 @@ class Worker:
                 )
         except TradovateError as exc:
             unknown = sending and getattr(exc, 'ambiguous', False)
+            if unknown and not alert.is_close:
+                self._entered(contract)
             state = 'unknown' if unknown else 'failed'
             self.store.mark(alert.id, state, detail=exc)
             return state
         except Exception as exc:
+            if sending and not alert.is_close:
+                self._entered(contract)
             state = 'unknown' if sending else 'failed'
             self.store.mark(alert.id, state, detail=type(exc).__name__)
             return state
         order_id = reply.get('orderId') if isinstance(reply, dict) else None
+        if alert.is_close:
+            self._entries = [e for e in self._entries if e.contract_id != contract.id]
+        else:
+            self._entered(contract, order_id)
         if order_id is None:
             self.store.mark(alert.id, 'unknown', detail='the reply had no order id')
             return 'unknown'

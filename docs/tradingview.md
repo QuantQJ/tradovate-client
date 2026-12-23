@@ -74,7 +74,13 @@ With neither price it is a market order. Any other field is refused, so an
 unsupported `stop_loss` cannot be silently ignored.
 
 `close` exits the whole position in that contract using Tradovate's liquidate
-endpoint. If the account holds none, nothing is sent.
+endpoint, which also cancels working orders in it. If the account holds none,
+nothing is sent.
+
+An accepted order is not a fill, so a `close` that comes right after an entry waits
+for the position to show, up to `fill_wait` seconds after the entry was sent. The
+default is 10; add `"fill_wait"` to the settings file to change it. Later alerts wait
+behind it. If no position shows in that time, nothing is sent.
 
 ## 4. Read the outcomes
 
@@ -90,6 +96,7 @@ tradovate-webhook log --config webhook.json
 | `unknown` | It may have reached Tradovate. Check the account. It is never resent. |
 | `not_sent` | The program stopped before sending it. |
 | `nothing_to_close` | The account held no position in that contract. |
+| `not_closed` | An order sent just before had not filled in time, so there was nothing to close. It may still fill. Check the account. |
 
 To send orders, set `dry_run` to `false` and restart. Start with `env` set to `demo`.
 

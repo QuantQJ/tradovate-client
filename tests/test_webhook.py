@@ -16,7 +16,7 @@ from tradovate_client.errors import (
     OrderRejected,
     TransportError,
 )
-from tradovate_client.models import Contract, Position
+from tradovate_client.models import Contract, Order, Position
 from tradovate_client.webhook import (
     AlertError,
     Store,
@@ -180,6 +180,10 @@ def test_refusals_never_quote_a_value():
         {'dry_run': 'false'},
         {'allow_ips': '127.0.0.1'},
         {'symbols': ['ABCZ6']},
+        {'fill_wait': True},
+        {'fill_wait': '10'},
+        {'fill_wait': -1},
+        {'fill_wait': float('nan')},
     ],
 )
 def test_unsafe_settings_are_refused(tmp_path, changes):
@@ -280,6 +284,74 @@ def test_close(tmp_path):
     assert flat.liquidated == []
     refused = FakeClient(reply={'failureReason': 'TradingLocked'})
     assert run_one(tmp_path, refused, close('c3'))[0] == 'failed'
+
+
+class SlowFill(FakeClient):
+    """Accepts an entry at once and shows its position ``after`` reads later."""
+
+    def __init__(self, after=None, status='Working', **kw):
+        super().__init__(net_pos=0, **kw)
+        self.after, self.status, self.reads = after, status, 0
+
+    def order(self, order_id):
+        return Order(id=order_id, status=self.status)
+
+    def positions(self):
+        if self.placed and not self.liquidated:
+            self.reads += 1
+            if self.after is not None and self.reads > self.after:
+                self.net_pos = self.placed[0]['qty']
+        return super().positions()
+
+    def liquidate(self, contract_id):
+        self.net_pos, self.error = 0, None
+        return super().liquidate(contract_id)
+
+
+def enter_then_close(tmp_path, monkeypatch, client, closes=1, **changes):
+    monkeypatch.setattr(webhook, 'FILL_POLL', 0.01)
+    settings = config(tmp_path, **changes)
+    store = Store(settings.state_path)
+    worker = Worker(settings, store, client)
+    alerts = [parse_alert(message(id='entry'))] + [
+        parse_alert({'id': 'exit%d' % n, 'action': 'close', 'symbol': 'ABCZ6'})
+        for n in range(closes)
+    ]
+    for alert in alerts:
+        store.claim(alert)
+    return [worker.place(alert) for alert in alerts]
+
+
+def test_an_exit_waits_for_a_fill_that_has_not_shown(tmp_path, monkeypatch):
+    client = SlowFill(after=3)
+    assert enter_then_close(tmp_path, monkeypatch, client) == ['sent', 'sent']
+    assert client.liquidated == [5]
+
+
+def test_an_exit_waits_when_the_entry_outcome_is_unknown(tmp_path, monkeypatch):
+    client = SlowFill(after=3, error=TransportError('timeout', ambiguous=True))
+    assert enter_then_close(tmp_path, monkeypatch, client) == ['unknown', 'sent']
+    assert client.liquidated == [5]
+
+
+@pytest.mark.parametrize(
+    ('status', 'expected'),
+    [('Working', 'not_closed'), ('Rejected', 'nothing_to_close')],
+)
+def test_an_exit_stops_waiting_for_a_fill_that_never_shows(
+    tmp_path, monkeypatch, status, expected
+):
+    client = SlowFill(status=status)
+    states = enter_then_close(tmp_path, monkeypatch, client, fill_wait=0.05)
+    assert states == ['sent', expected]
+    assert client.reads > 1
+    assert client.liquidated == []
+
+
+def test_only_the_exit_after_an_entry_waits(tmp_path, monkeypatch):
+    client = SlowFill(after=0)
+    states = enter_then_close(tmp_path, monkeypatch, client, closes=2)
+    assert states == ['sent', 'sent', 'nothing_to_close']
 
 
 def test_no_order_is_sent_if_the_state_cannot_be_written(tmp_path):
