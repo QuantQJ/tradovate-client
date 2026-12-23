@@ -610,7 +610,7 @@ def _check(config) -> TradovateClient:
     return client
 
 
-def _on_terminate(signum, frame) -> None:
+def _on_terminate(*_args) -> None:
     """Stop on SIGTERM the way Ctrl-C does, finishing the order being sent."""
     raise KeyboardInterrupt
 
