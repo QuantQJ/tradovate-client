@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tradovate-client"
-version = "0.2.2"
-description = "A Tradovate API client for Python: REST, the user socket and market data, with token renewal and reconnection."
+version = "0.3.0"
+description = "A Tradovate API client for Python: REST, the user socket and market data, with token renewal, reconnection and TradingView alerts."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }
 authors = [{ name = "QuantQJ" }]
-keywords = ["tradovate", "futures", "trading", "broker", "api", "cme", "websocket", "market-data"]
+keywords = ["tradovate", "futures", "trading", "broker", "api", "cme", "websocket", "market-data", "tradingview", "webhook"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
@@ -27,11 +27,14 @@ dependencies = []
 socket = ["websocket-client>=1.6"]
 dev = ["pytest>=7.4", "mypy>=1.8,<1.19", "ruff>=0.6"]
 
+[project.scripts]
+tradovate-webhook = "tradovate_client.webhook:main"
+
 [project.urls]
 Homepage = "https://github.com/QuantQJ/tradovate-client"
-Source = "https://github.com/QuantQJ/tradovate-client/tree/v0.2.2"
-Documentation = "https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/docs/start-here.md"
-Changelog = "https://github.com/QuantQJ/tradovate-client/blob/v0.2.2/CHANGELOG.md"
+Source = "https://github.com/QuantQJ/tradovate-client/tree/v0.3.0"
+Documentation = "https://github.com/QuantQJ/tradovate-client/blob/v0.3.0/docs/start-here.md"
+Changelog = "https://github.com/QuantQJ/tradovate-client/blob/v0.3.0/CHANGELOG.md"
 Issues = "https://github.com/QuantQJ/tradovate-client/issues"
 
 [tool.hatch.build.targets.wheel]

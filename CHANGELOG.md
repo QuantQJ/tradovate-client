@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 — unreleased
+
+- Add `tradovate-webhook`, which turns TradingView alerts into Tradovate orders. Dry run by default; each alert id is sent at most once, including after a restart. See `docs/tradingview.md`.
+
 ## 0.2.2 — 2026-12-02
 
 - Explain occupied-account and cancel-scope demo refusals without exposing broker response bodies.

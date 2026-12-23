@@ -27,6 +27,7 @@ and operating limits.
 - Reuse authentication, token renewal, time-penalty handling, REST payloads and WebSocket plumbing.
 - Inspect account state, orders, fills and fees through one Python package.
 - Handle uncertain submissions explicitly instead of blindly repeating an order.
+- Turn TradingView alerts into orders with the `tradovate-webhook` command (0.3.0, [guide](docs/tradingview.md)).
 - Use a standard-library REST client; install the optional socket dependency only when needed.
 
 Choose [anybroker](https://github.com/QuantQJ/anybroker) when you need a shared interface across brokers.
