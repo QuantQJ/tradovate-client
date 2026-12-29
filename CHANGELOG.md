@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 — unreleased
+## 0.3.0 — 2026-12-29
 
 - Add `tradovate-webhook`, which turns TradingView alerts into Tradovate orders. Dry run by default; each alert id is sent at most once, including after a restart. See `docs/tradingview.md`.
 
